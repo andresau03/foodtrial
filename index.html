@@ -1,0 +1,503 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>English Mastery: Food & Quantifiers</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap');
+        body {
+            font-family: 'Press Start 2P', cursive;
+            margin: 0;
+            padding: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            background: linear-gradient(45deg, #3d5c2a, #e2e297);
+            color: white;
+            text-align: center;
+        }
+        .container {
+            border: 8px solid #ffcc00;
+            padding: 20px;
+            border-radius: 10px;
+            width: 90%;
+            max-width: 420px;
+            background-color: #264019;
+        }
+        h1, h2, h3 {
+            margin-bottom: 20px;
+        }
+        .hidden {
+            display: none !important;
+        }
+        .input-box {
+            padding: 10px;
+            font-size: 1.2em;
+            width: 80%;
+        }
+        .btn {
+            padding: 10px 20px;
+            font-size: 1.2em;
+            background-color: #ffcc00;
+            color: #000;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            margin-top: 20px;
+        }
+        .btn:hover {
+            background-color: #ff9900;
+        }
+        .timer-circle {
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+            background-color: green;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 1.5em;
+            margin: 0 auto 20px;
+        }
+        .score-counter {
+            font-size: 1.2em;
+            margin-bottom: 20px;
+        }
+        .level-complete, .game-over {
+            background-color: rgba(0, 0, 0, 0.8);
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            display: flex; justify-content: center; align-items: center;
+            z-index: 100;
+        }
+        .level-complete-content, .game-over-content {
+            background-color: #264019;
+            border: 8px solid #fff899;
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+        }
+        .progress-indicator {
+            font-size: 0.8em;
+            margin-top: 15px;
+        }
+        .player-name {
+            font-size: 1.2em;
+            margin-bottom: 15px;
+            color: #ffcc00;
+        }
+        .highest-score {
+            font-size: 0.9em;
+            margin-bottom: 20px;
+            color: #ff9900;
+        }
+        .powerup-container {
+            display: flex;
+            justify-content: space-around;
+            margin: 15px 0;
+        }
+        .powerup-btn {
+            padding: 8px 10px;
+            font-size: 0.8em;
+            background-color: #b6e46e;
+            color: #264019;
+            border: 2px solid #fff899;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+        .powerup-btn:hover:not(.disabled) {
+            background-color: #fff899;
+        }
+        .powerup-btn.disabled {
+            background-color: #333;
+            color: #777;
+            border-color: #777;
+            cursor: not-allowed;
+        }
+        .game-image {
+            max-width: 100%;
+            height: auto;
+            margin-bottom: 15px;
+            border-radius: 5px;
+        }
+        #start-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.9);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            cursor: pointer;
+        }
+        #start-screen-content {
+            font-size: 1.5em;
+            color: #ffcc00;
+            text-align: center;
+            animation: pulse 2s infinite;
+        }
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+    </style>
+</head>
+<body>
+    <div id="start-screen">
+        <div id="start-screen-content">
+            Tap to start English Mastery!
+        </div>
+    </div>
+
+    <!-- Audios -->
+    <audio id="background-music" loop>
+        <source src="https://dl.dropboxusercontent.com/scl/fi/v3cof3kqwz4fozyclaeig/Press-Play-16-Bit-Arcade-No-Copyright-Music.mp3?rlkey=bpjsisstufv7om4pb954a8u2b&st=eu1qzs11" type="audio/mp3">
+    </audio>
+    <audio id="correct-sound">
+        <source src="https://dl.dropboxusercontent.com/scl/fi/rurdyi741m2lja9ccmxvj/Correct-Answer-Sound-Effect.mp3?rlkey=eiu254jzz26g4yqoita04ncb7&st=ke0lzb0x" type="audio/mp3">
+    </audio>
+    <audio id="incorrect-sound">
+        <source src="https://dl.dropboxusercontent.com/scl/fi/lqwt9s6ozvfzu7mxftdqv/Error-Sound-Effect-Non-copyright-sound-effects-TCW-22r.mp3?rlkey=6jvv4fhk9s4ftmb95k8vhgvqr&st=iijtqfb3" type="audio/mp3">
+    </audio>
+    <audio id="victory-sound">
+        <source src="https://dl.dropboxusercontent.com/scl/fi/9a0fdivef2xnnvfvdvn54/Tank-Stars-sound-effects-Victory.mp3?rlkey=skrmv6h5775rp69yfo6oz2ehy&st=24xclakc" type="audio/mp3">
+    </audio>
+
+    <div class="container">
+        <img id="game-header-image" class="game-image" src="https://i.postimg.cc/6qWg8rM7/food-arcade.png" alt="English Food Challenge">
+        <h1>English Mastery: Food & Quantifiers</h1>
+        <p>Test your skills in food, quantifiers, there is/are and cooking verbs!</p>
+        <div id="player-setup">
+            <input type="text" class="input-box" id="player-name-input" placeholder="Enter your name...">
+            <div class="highest-score">Highest Score: <span id="highest-score">0</span></div>
+        </div>
+        <button id="start-btn" class="btn">START</button>
+
+        <div id="game" class="hidden">
+            <div class="player-name">Good luck, <span id="player-name-display">Player</span>!</div>
+            <h2 id="level-title">Beginner</h2>
+            <div class="timer-circle" id="timer">60</div>
+            <div class="score-counter">Score: <span id="score">0</span></div>
+            <div class="progress-indicator">Question <span id="current-word-num">1</span>/10</div>
+            <h3 id="question">Question</h3>
+            <input type="text" class="input-box" id="answer" placeholder="Type your answer...">
+            <div class="powerup-container">
+                <button id="bonus-time-btn" class="powerup-btn">Bonus Time (+10s)</button>
+                <button id="skip-word-btn" class="powerup-btn">Skip Question</button>
+            </div>
+            <button id="submit-btn" class="btn">SUBMIT</button>
+            <p id="feedback"></p>
+        </div>
+    </div>
+
+    <div id="level-complete" class="level-complete hidden">
+        <div class="level-complete-content">
+            <h2>Level Complete!</h2>
+            <p>You mastered this level!</p>
+            <p>Score: <span id="level-score">0</span></p>
+            <button id="next-level-btn" class="btn">NEXT LEVEL</button>
+        </div>
+    </div>
+    <div id="game-over" class="game-over hidden">
+        <div class="game-over-content">
+            <h2>GAME OVER</h2>
+            <p>Too many mistakes!</p>
+            <p>Your score: <span id="final-score">0</span></p>
+            <button id="try-again-btn" class="btn">TRY AGAIN</button>
+        </div>
+    </div>
+
+    <script>
+        let backgroundMusic, correctSound, incorrectSound, victorySound;
+        let musicEnabled = true;
+        document.addEventListener('DOMContentLoaded', function() {
+            document.getElementById('level-complete').classList.add('hidden');
+            document.getElementById('game-over').classList.add('hidden');
+            document.getElementById('highest-score').textContent = localStorage.getItem('highestScoreFoodGame') || 0;
+            backgroundMusic = document.getElementById('background-music');
+            correctSound = document.getElementById('correct-sound');
+            incorrectSound = document.getElementById('incorrect-sound');
+            victorySound = document.getElementById('victory-sound');
+            document.getElementById('start-screen').addEventListener('click', function() {
+                this.style.display = 'none';
+                backgroundMusic.play()
+                    .then(() => {})
+                    .catch(e => {});
+            });
+        });
+
+        document.getElementById('start-btn').addEventListener('click', startGame);
+        document.getElementById('submit-btn').addEventListener('click', checkAnswer);
+        document.getElementById('next-level-btn').addEventListener('click', loadNextLevel);
+        document.getElementById('answer').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') checkAnswer();
+        });
+        document.getElementById('try-again-btn').addEventListener('click', tryAgain);
+        document.getElementById('bonus-time-btn').addEventListener('click', addBonusTime);
+        document.getElementById('skip-word-btn').addEventListener('click', skipWord);
+
+        // Levels and questions array
+        const levels = [
+            { name: 'Beginner Food', time: 60, questions: [
+                { q: 'Translate: apple', a: ['manzana'] },
+                { q: 'Translate: bread', a: ['pan'] },
+                { q: 'Translate: water', a: ['agua'] },
+                { q: 'Translate: cheese', a: ['queso'] },
+                { q: 'Translate: milk', a: ['leche'] },
+                { q: 'Translate: orange', a: ['naranja'] },
+                { q: 'Translate: chicken', a: ['pollo'] },
+                { q: 'Translate: rice', a: ['arroz'] },
+                { q: 'Translate: egg', a: ['huevo'] },
+                { q: 'Translate: soup', a: ['sopa'] },
+                { q: 'Translate: fish', a: ['pescado'] },
+                { q: 'Translate: juice', a: ['jugo', 'zumo'] },
+            ]},
+            { name: 'Drinks and Quantifiers', time: 60, questions: [
+                { q: 'Complete: I have ___ apple. (a/an/some/any)', a: ['an'] },
+                { q: 'Complete: I have ___ water. (a/an/some/any)', a: ['some'] },
+                { q: 'Complete: There ___ some milk in the fridge.', a: ['is'] },
+                { q: 'Complete: There ___ some apples on the table.', a: ['are'] },
+                { q: 'Complete: Do you have ___ bread?', a: ['any'] },
+                { q: 'Complete: He wants ___ orange juice.', a: ['some'] },
+                { q: 'Translate: tea', a: ['té', 'te'] },
+                { q: 'Translate: coffee', a: ['café', 'cafe'] },
+                { q: 'Complete: There ___ any eggs left.', a: ['aren\'t', 'are not'] },
+                { q: 'Complete: There ___ any cheese left.', a: ['isn\'t', 'is not'] },
+                { q: 'Complete: I don\'t have ___ milk.', a: ['any'] },
+                { q: 'Complete: Would you like ___ coffee?', a: ['some'] },
+            ]},
+            { name: 'There is / There are', time: 50, questions: [
+                { q: 'Complete: ___ there any bread?', a: ['is'] },
+                { q: 'Complete: ___ there any oranges?', a: ['are'] },
+                { q: 'Complete: There ___ a banana on the table.', a: ['is'] },
+                { q: 'Complete: There ___ two apples in the basket.', a: ['are'] },
+                { q: 'Complete: There ___ some juice in the bottle.', a: ['is'] },
+                { q: 'Complete: There ___ cookies in the jar.', a: ['are'] },
+                { q: 'Complete: There ___ an egg in the fridge.', a: ['is'] },
+                { q: 'Complete: There ___ some chicken in the oven.', a: ['is'] },
+                { q: 'Complete: There ___ any rice left.', a: ['isn\'t', 'is not'] },
+                { q: 'Complete: There ___ any apples left.', a: ['aren\'t', 'are not'] },
+            ]},
+            { name: 'Cooking Verbs', time: 50, questions: [
+                { q: 'Translate: to boil', a: ['hervir'] },
+                { q: 'Translate: to fry', a: ['freír', 'freir'] },
+                { q: 'Translate: to bake', a: ['hornear'] },
+                { q: 'Translate: to chop', a: ['picar', 'cortar'] },
+                { q: 'Translate: to grill', a: ['asar'] },
+                { q: 'Translate: to peel', a: ['pelar'] },
+                { q: 'Translate: to stir', a: ['remover', 'mezclar'] },
+                { q: 'Translate: to mix', a: ['mezclar'] },
+                { q: 'Translate: to add', a: ['agregar', 'añadir'] },
+                { q: 'Translate: to pour', a: ['verter', 'servir'] },
+                { q: 'Translate: to cut', a: ['cortar'] },
+                { q: 'Translate: to serve', a: ['servir'] },
+            ]},
+            { name: 'Challenge Mix', time: 40, questions: [
+                { q: 'Translate: carrot', a: ['zanahoria'] },
+                { q: 'Translate: potato', a: ['papa', 'patata'] },
+                { q: 'Complete: I don\'t have ___ sugar.', a: ['any'] },
+                { q: 'Complete: She wants ___ tea.', a: ['some'] },
+                { q: 'Complete: There ___ some meat in the kitchen.', a: ['is'] },
+                { q: 'Translate: salt', a: ['sal'] },
+                { q: 'Translate: to cook', a: ['cocinar'] },
+                { q: 'Complete: There ___ any bananas left.', a: ['aren\'t', 'are not'] },
+                { q: 'Complete: There ___ a sandwich on the plate.', a: ['is'] },
+                { q: 'Translate: to wash', a: ['lavar'] },
+            ]},
+        ];
+
+        let currentLevel = 0, score = 0, levelScore = 0, timeLeft, timerInterval;
+        let currentQuestion = '', selectedQuestions = [], questionIndex = 0;
+        let bonusTimeUsed = false, skipWordUsed = false, errorCount = 0;
+
+        function startGame() {
+            document.getElementById('game-header-image').classList.add('hidden');
+            if (backgroundMusic && musicEnabled) backgroundMusic.pause();
+            const playerName = document.getElementById('player-name-input').value.trim() || 'Player';
+            document.getElementById('player-name-display').textContent = playerName;
+            currentLevel = 0; score = 0;
+            document.getElementById('score').textContent = score;
+            document.getElementById('player-setup').classList.add('hidden');
+            document.getElementById('start-btn').classList.add('hidden');
+            document.getElementById('game').classList.remove('hidden');
+            document.getElementById('level-complete').classList.add('hidden');
+            document.getElementById('game-over').classList.add('hidden');
+            resetPowerups(); errorCount = 0;
+            loadLevel();
+        }
+
+        function loadLevel() {
+            levelScore = 0; questionIndex = 0; resetPowerups(); errorCount = 0;
+            const level = levels[currentLevel];
+            document.getElementById('level-title').textContent = level.name;
+            timeLeft = level.time; updateTimer();
+            const allQuestions = [...level.questions];
+            selectedQuestions = [];
+            // Pick up to 10 random questions
+            const questionsToSelect = Math.min(10, allQuestions.length);
+            const shuffled = [...allQuestions];
+            for (let i = shuffled.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+            }
+            selectedQuestions = shuffled.slice(0, questionsToSelect);
+            nextQuestion(); startTimer(); updateQuestionCounter();
+        }
+
+        function loadNextLevel() {
+            currentLevel++;
+            if (currentLevel < levels.length) {
+                document.getElementById('level-complete').classList.add('hidden');
+                loadLevel();
+            } else {
+                updateHighestScore();
+                alert('Congratulations! You mastered all the levels! Final score: ' + score);
+                document.getElementById('level-complete').classList.add('hidden');
+                document.getElementById('game').classList.add('hidden');
+                document.getElementById('player-setup').classList.remove('hidden');
+                document.getElementById('start-btn').classList.remove('hidden');
+                document.getElementById('game-header-image').classList.remove('hidden');
+                if (backgroundMusic && musicEnabled) backgroundMusic.play().catch(e => {});
+            }
+        }
+
+        function startTimer() {
+            clearInterval(timerInterval);
+            timerInterval = setInterval(() => {
+                timeLeft--;
+                updateTimer();
+                if (timeLeft <= 0) gameOver();
+            }, 1000);
+        }
+
+        function updateTimer() {
+            const timerCircle = document.getElementById('timer');
+            timerCircle.textContent = timeLeft;
+            timerCircle.style.backgroundColor = timeLeft <= 5 ? 'red' : timeLeft <= 15 ? 'yellow' : 'green';
+        }
+
+        function nextQuestion() {
+            if (questionIndex < selectedQuestions.length) {
+                currentQuestion = selectedQuestions[questionIndex];
+                document.getElementById('question').textContent = currentQuestion.q;
+                document.getElementById('feedback').textContent = '';
+                updateQuestionCounter();
+            } else {
+                levelComplete();
+            }
+        }
+
+        function updateQuestionCounter() {
+            document.getElementById('current-word-num').textContent = questionIndex + 1;
+        }
+
+        function checkAnswer() {
+            const userAnswer = document.getElementById('answer').value.trim().toLowerCase();
+            const correctAnswers = currentQuestion.a.map(v => v.toLowerCase());
+            if (correctAnswers.includes(userAnswer)) {
+                score++; levelScore++;
+                document.getElementById('score').textContent = score;
+                document.getElementById('feedback').textContent = 'Correct!';
+                document.getElementById('feedback').style.color = '#b6e46e';
+                questionIndex++; document.getElementById('answer').value = '';
+                correctSound.currentTime = 0; correctSound.play().catch(e => {});
+                errorCount = 0;
+                setTimeout(() => nextQuestion(), 500);
+            } else {
+                errorCount++;
+                const correctAnswerText = correctAnswers.join(', ');
+                document.getElementById('feedback').textContent = 'Incorrect: ' + correctAnswerText;
+                document.getElementById('feedback').style.color = '#ff0000';
+                incorrectSound.currentTime = 0; incorrectSound.play().catch(e => {});
+                if (errorCount >= 4) { showGameOver(); return; }
+                document.getElementById('submit-btn').disabled = true;
+                document.getElementById('answer').disabled = true;
+                setTimeout(() => {
+                    document.getElementById('submit-btn').disabled = false;
+                    document.getElementById('answer').disabled = false;
+                    document.getElementById('answer').value = '';
+                    showDifferentQuestion();
+                }, 3000);
+            }
+        }
+
+        function levelComplete() {
+            clearInterval(timerInterval);
+            document.getElementById('level-score').textContent = levelScore;
+            document.getElementById('level-complete').classList.remove('hidden');
+            if (victorySound) {
+                victorySound.currentTime = 0;
+                victorySound.play().catch(e => {});
+            }
+        }
+
+        function gameOver() {
+            clearInterval(timerInterval);
+            updateHighestScore();
+            alert('Time is up! Your score: ' + score);
+            document.getElementById('player-setup').classList.remove('hidden');
+            document.getElementById('start-btn').classList.remove('hidden');
+            document.getElementById('game').classList.add('hidden');
+            document.getElementById('game-header-image').classList.remove('hidden');
+            if (backgroundMusic && musicEnabled) backgroundMusic.play().catch(e => {});
+        }
+        function showGameOver() {
+            clearInterval(timerInterval);
+            document.getElementById('final-score').textContent = score;
+            document.getElementById('game-over').classList.remove('hidden');
+            incorrectSound.currentTime = 0; incorrectSound.play().catch(e => {});
+        }
+        function tryAgain() {
+            document.getElementById('game-over').classList.add('hidden');
+            startGame();
+        }
+        function showDifferentQuestion() {
+            const allQuestions = selectedQuestions.map(q => q.q);
+            const otherQuestions = allQuestions.filter(qtxt => qtxt !== currentQuestion.q);
+            if (otherQuestions.length > 0) {
+                const randomIndex = Math.floor(Math.random() * otherQuestions.length);
+                const randomQuestionText = otherQuestions[randomIndex];
+                const randomQuestion = selectedQuestions.find(q => q.q === randomQuestionText);
+                currentQuestion = randomQuestion;
+                document.getElementById('question').textContent = currentQuestion.q;
+            }
+        }
+        function addBonusTime() {
+            if (!bonusTimeUsed) {
+                timeLeft += 10; updateTimer();
+                bonusTimeUsed = true;
+                document.getElementById('bonus-time-btn').classList.add('disabled');
+                correctSound.currentTime = 0; correctSound.play().catch(e => {});
+            }
+        }
+        function skipWord() {
+            if (!skipWordUsed) {
+                questionIndex++; document.getElementById('answer').value = '';
+                skipWordUsed = true;
+                document.getElementById('skip-word-btn').classList.add('disabled');
+                correctSound.currentTime = 0; correctSound.play().catch(e => {});
+                nextQuestion();
+            }
+        }
+        function resetPowerups() {
+            bonusTimeUsed = false; skipWordUsed = false;
+            document.getElementById('bonus-time-btn').classList.remove('disabled');
+            document.getElementById('skip-word-btn').classList.remove('disabled');
+        }
+        function updateHighestScore() {
+            const currentHighest = localStorage.getItem('highestScoreFoodGame') || 0;
+            if (score > currentHighest) {
+                localStorage.setItem('highestScoreFoodGame', score);
+                document.getElementById('highest-score').textContent = score;
+            }
+        }
+    </script>
+</body>
+</html>
